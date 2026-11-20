@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Détermine l'école de la requête, AVANT le firewall :
  *  - /admin/*      : aucune école ;
- *  - /api/login    : en-tête X-Tenant obligatoire (l'utilisateur n'a pas encore de token) ;
+ *  - /api/login, /api/mot-de-passe/* : en-tête X-Tenant obligatoire (l'utilisateur n'a pas encore de token) ;
  *  - /api/*        : l'école vient UNIQUEMENT du JWT (X-Tenant est ignoré) ;
  *  - /_tenant/*    : X-Tenant accepté en dev/test seulement (diagnostic et tests).
  * La validité du token (signature, expiration, portée) est vérifiée ensuite par le firewall.
@@ -53,6 +53,12 @@ final class TenantRequestListener
         }
 
         if ('/api/login' === $path) {
+            $this->activateFromHeader($request, true);
+
+            return;
+        }
+
+        if (str_starts_with($path, '/api/mot-de-passe/')) {
             $this->activateFromHeader($request, true);
 
             return;

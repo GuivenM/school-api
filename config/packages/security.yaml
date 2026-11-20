@@ -36,6 +36,10 @@ security:
             stateless: true
             provider: landlord_admins
             jwt: ~
+        api_public:
+            # Définition du mot de passe (invitation) : pas de JWT, l'école vient de l'en-tête X-Tenant
+            pattern: ^/api/mot-de-passe/
+            security: false
         api_login:
             pattern: ^/api/login$
             stateless: true
