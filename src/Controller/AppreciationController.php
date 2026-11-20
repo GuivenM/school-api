@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\ApiPlatform\Acces;
+use App\Tenant\AccesClasses;
 use App\Tenant\Entity\Appreciation;
 use App\Tenant\Entity\ClasseMatiere;
 use App\Tenant\Entity\Inscription;
@@ -35,13 +36,18 @@ final class AppreciationController
         #[Autowire(service: 'doctrine.orm.tenant_entity_manager')]
         private readonly EntityManagerInterface $tenantEntityManager,
         private readonly AuthorizationCheckerInterface $authorization,
+        private readonly AccesClasses $acces,
     ) {
     }
 
     #[Route('/api/inscriptions/{id}/appreciations/{periode}', name: 'api_appreciations_lire', methods: ['GET'], requirements: ['id' => '\d+', 'periode' => '\d+'])]
-    #[IsGranted(new Expression(Acces::PERSONNEL))]
+    #[IsGranted(new Expression(Acces::NOTES_LECTURE))]
     public function lire(#[MapEntity(id: 'id')] Inscription $inscription, #[MapEntity(id: 'periode')] Periode $periode): JsonResponse
     {
+        if (!$this->acces->peutLire($inscription->getClasse())) {
+            return new JsonResponse(['error' => 'Accès refusé : cette classe n\'est pas la vôtre.'], 403);
+        }
+
         return new JsonResponse($this->presenter($inscription, $periode));
     }
 

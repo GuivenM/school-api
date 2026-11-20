@@ -41,7 +41,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         ),
         new Delete(uriTemplate: '/notes/{id}', security: '('.Acces::SAISIE_NOTE.') and object.getEvaluation().getPeriode().estOuverte()'),
     ],
-    security: Acces::PERSONNEL,
+    security: Acces::NOTES_LECTURE,
     exceptionToStatus: DbExceptionMap::TO_STATUS,
 )]
 #[ApiFilter(SearchFilter::class, properties: ['evaluation' => 'exact', 'inscription' => 'exact', 'statut' => 'exact'])]

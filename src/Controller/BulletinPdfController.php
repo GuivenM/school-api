@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\ApiPlatform\Acces;
+use App\Tenant\AccesClasses;
 use App\Tenant\Calcul\BulletinPdf;
 use App\Tenant\Calcul\BulletinService;
 use App\Tenant\Entity\Classe;
@@ -31,24 +32,33 @@ final class BulletinPdfController
     public function __construct(
         private readonly BulletinService $bulletins,
         private readonly BulletinPdf $pdf,
+        private readonly AccesClasses $acces,
         #[Autowire(service: 'doctrine.orm.tenant_entity_manager')]
         private readonly EntityManagerInterface $tenantEntityManager,
     ) {
     }
 
     #[Route('/api/inscriptions/{id}/bulletin.pdf', name: 'api_inscription_bulletin_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[IsGranted(new Expression(Acces::PERSONNEL))]
+    #[IsGranted(new Expression(Acces::NOTES_LECTURE))]
     public function eleve(Inscription $inscription, Request $request): Response
     {
+        if (!$this->acces->peutLire($inscription->getClasse())) {
+            return new JsonResponse(['error' => 'Accès refusé : cette classe n\'est pas la vôtre.'], 403);
+        }
+
         $eleve = $inscription->getEleve();
 
         return $this->repondre([$this->bulletins->construire($inscription)], $request, sprintf('bulletin-%s-%s', $eleve->getNom(), $eleve->getPrenoms()));
     }
 
     #[Route('/api/classes/{id}/bulletins.pdf', name: 'api_classe_bulletins_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[IsGranted(new Expression(Acces::PERSONNEL))]
+    #[IsGranted(new Expression(Acces::NOTES_LECTURE))]
     public function classe(Classe $classe, Request $request): Response
     {
+        if (!$this->acces->peutLire($classe)) {
+            return new JsonResponse(['error' => 'Accès refusé : cette classe n\'est pas la vôtre.'], 403);
+        }
+
         /** @var list<Inscription> $inscriptions */
         $inscriptions = $this->tenantEntityManager->createQuery(
             'SELECT i, e FROM '.Inscription::class.' i JOIN i.eleve e WHERE i.classe = :classe AND i.statut IN (:statuts) ORDER BY e.nom ASC, e.prenoms ASC, i.id ASC'

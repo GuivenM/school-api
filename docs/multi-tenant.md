@@ -142,8 +142,12 @@ change ensuite) et verrouille la saisie (notes, évaluations, trimestre). `rouvr
 à la prochaine fermeture. Trimestre ouvert : résultats calculés en direct (`"source": "calcul"`) ; fermé : lus dans les résultats figés
 (`"source": "snapshot"`).
 
-Limites actuelles : tout le personnel (y compris un enseignant) peut LIRE les notes de toutes les classes ; la restriction de lecture
-aux classes de l'enseignant viendra avec les routes dédiées. Les appréciations et les bulletins PDF sont décrits plus bas.
+**Qui peut lire quoi** (notes, évaluations, résultats, bulletins JSON et PDF, appréciations) :
+- secrétariat et directeur : toutes les classes ;
+- enseignant : les classes dont il est titulaire **ou** où il enseigne au moins une matière (il y voit toutes les notes et tous les résultats, comme au conseil de classe) ;
+- comptable et autres profils : aucun accès (`403`) ;
+- sur `/api/notes` et `/api/evaluations`, les listes ne contiennent que les classes autorisées et une fiche hors périmètre répond `404` ; sur les routes de résultats, bulletins et appréciations, une classe non autorisée répond `403`.
+L'écriture reste limitée aux matières de l'enseignant. Les appréciations et les bulletins PDF sont décrits plus bas.
 
 ## Clôture d'année et passage à la suivante
 Même **seuil d'admission pour tous les niveaux** : paramètre `seuil_admission` de l'école (10 par défaut).

@@ -24,6 +24,9 @@ final class Acces
     /** Données personnelles (élèves mineurs, tuteurs, enseignants) : réservées au personnel, pas aux comptes tuteur/élève. */
     public const PERSONNEL = "is_granted('ROLE_SECRETARIAT') or is_granted('ROLE_COMPTABLE') or is_granted('ROLE_ENSEIGNANT')";
 
+    /** Lecture des notes, évaluations, résultats et bulletins : secrétariat/directeur partout, enseignant sur ses classes seulement (AccesClasses). Pas le comptable. */
+    public const NOTES_LECTURE = "is_granted('ROLE_SECRETARIAT') or is_granted('ROLE_ENSEIGNANT')";
+
     /** Espace famille : comptes tuteur et élève uniquement (le personnel passe par les routes classiques). */
     public const FAMILLE = "is_granted('ROLE_TUTEUR') or is_granted('ROLE_ELEVE')";
 

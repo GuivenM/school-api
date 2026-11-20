@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\ApiPlatform\Acces;
 use App\Tenant\Calcul\BulletinService;
+use App\Tenant\AccesClasses;
 use App\Tenant\Calcul\CalculMoyennes;
 use App\Tenant\Entity\Classe;
 use App\Tenant\Entity\Inscription;
@@ -24,6 +25,7 @@ final class ResultatsController
     public function __construct(
         private readonly CalculMoyennes $calcul,
         private readonly BulletinService $bulletins,
+        private readonly AccesClasses $acces,
         #[Autowire(service: 'doctrine.orm.tenant_entity_manager')]
         private readonly EntityManagerInterface $tenantEntityManager,
     ) {
@@ -31,12 +33,16 @@ final class ResultatsController
 
     /** Résultats d'une classe pour un trimestre : GET /api/periodes/{id}/resultats?classe=<id> */
     #[Route('/api/periodes/{id}/resultats', name: 'api_periode_resultats', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[IsGranted(new Expression(Acces::PERSONNEL))]
+    #[IsGranted(new Expression(Acces::NOTES_LECTURE))]
     public function classe(Periode $periode, Request $request): JsonResponse
     {
         $classe = $this->tenantEntityManager->getRepository(Classe::class)->find($request->query->getInt('classe'));
         if (null === $classe || $classe->getAnnee() !== $periode->getAnnee()) {
             return new JsonResponse(['error' => 'Paramètre « classe » manquant, inconnu ou d\'une autre année scolaire.'], 400);
+        }
+
+        if (!$this->acces->peutLire($classe)) {
+            return $this->refus();
         }
 
         $lignes = $this->calcul->resultatsClasse($periode, $classe);
@@ -53,9 +59,18 @@ final class ResultatsController
 
     /** Bulletin d'un élève : GET /api/inscriptions/{id}/bulletin */
     #[Route('/api/inscriptions/{id}/bulletin', name: 'api_inscription_bulletin', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[IsGranted(new Expression(Acces::PERSONNEL))]
+    #[IsGranted(new Expression(Acces::NOTES_LECTURE))]
     public function bulletin(Inscription $inscription): JsonResponse
     {
+        if (!$this->acces->peutLire($inscription->getClasse())) {
+            return $this->refus();
+        }
+
         return new JsonResponse($this->bulletins->construire($inscription));
+    }
+
+    private function refus(): JsonResponse
+    {
+        return new JsonResponse(['error' => 'Accès refusé : cette classe n\'est pas la vôtre.'], 403);
     }
 }

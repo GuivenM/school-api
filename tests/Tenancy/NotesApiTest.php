@@ -97,6 +97,52 @@ final class NotesApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(403, 'prof2 note une évaluation de prof1');
     }
 
+    public function testLectureLimiteAuxClassesDeLEnseignant(): void
+    {
+        // prof3 : enseignant sans aucune classe ; compta : comptable
+        $prof3 = $this->create('/api/enseignants', ['nom' => 'Traore', 'prenoms' => 'Test']);
+        $this->create('/api/utilisateurs', ['email' => 'prof3@not-a.test', 'role' => 'enseignant', 'plainPassword' => self::PASSWORD, 'enseignant' => $prof3]);
+        $this->tokens['prof3'] = $this->login('prof3@not-a.test');
+        $this->create('/api/utilisateurs', ['email' => 'compta@not-a.test', 'role' => 'comptable', 'plainPassword' => self::PASSWORD]);
+        $this->tokens['compta'] = $this->login('compta@not-a.test');
+
+        $evaluation = $this->create('/api/evaluations', ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1', 'date' => '2026-10-01']);
+        $this->create('/api/notes', ['evaluation' => $evaluation, 'inscription' => $this->awa, 'valeur' => 14]);
+        $resultats = $this->t1.'/resultats?classe='.basename($this->classe);
+
+        // Un enseignant de la classe lit
+        foreach (['/api/evaluations', '/api/notes'] as $collection) {
+            $liste = $this->call('GET', $collection, 'prof1');
+            self::assertCount(1, $liste['hydra:member'] ?? $liste['member'], $collection.' pour prof1');
+        }
+        $this->call('GET', $evaluation, 'prof2');
+        self::assertResponseIsSuccessful('prof2 enseigne aussi dans cette classe');
+        $this->call('GET', $this->awa.'/bulletin', 'prof1');
+        self::assertResponseIsSuccessful();
+        $this->call('GET', $resultats, 'prof1');
+        self::assertResponseIsSuccessful();
+
+        // Un enseignant sans classe ne voit rien
+        foreach (['/api/evaluations', '/api/notes'] as $collection) {
+            $liste = $this->call('GET', $collection, 'prof3');
+            self::assertCount(0, $liste['hydra:member'] ?? $liste['member'], $collection.' pour prof3');
+        }
+        $this->call('GET', $evaluation, 'prof3');
+        self::assertResponseStatusCodeSame(404);
+        foreach ([$this->awa.'/bulletin', $this->awa.'/bulletin.pdf', $resultats, $this->awa.'/appreciations/'.basename($this->t1)] as $uri) {
+            $this->call('GET', $uri, 'prof3');
+            self::assertResponseStatusCodeSame(403, 'prof3 sur '.$uri);
+        }
+        $this->call('GET', '/api/classes/'.basename($this->classe).'/bulletins.pdf', 'prof3');
+        self::assertResponseStatusCodeSame(403);
+
+        // Le comptable n'a pas accès aux notes ; le secrétariat voit tout
+        $this->call('GET', '/api/notes', 'compta');
+        self::assertResponseStatusCodeSame(403);
+        $liste = $this->call('GET', '/api/notes', 'secretariat');
+        self::assertCount(1, $liste['hydra:member'] ?? $liste['member']);
+    }
+
     public function testValidationsDesEvaluationsEtDesNotes(): void
     {
         $base = ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1'];

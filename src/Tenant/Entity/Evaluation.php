@@ -38,7 +38,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         ),
         new Delete(uriTemplate: '/evaluations/{id}', security: '('.Acces::SAISIE_EVALUATION.') and object.getPeriode().estOuverte()'),
     ],
-    security: Acces::PERSONNEL,
+    security: Acces::NOTES_LECTURE,
     order: ['date' => 'DESC', 'id' => 'DESC'],
     exceptionToStatus: DbExceptionMap::TO_STATUS,
 )]

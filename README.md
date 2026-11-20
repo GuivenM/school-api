@@ -204,7 +204,7 @@ d'année, les PDF, l'espace famille, le chiffrement des sauvegardes, le mot de p
 
 ## 12. Limites connues et suite prévue
 
-- Tout le personnel peut **lire** les notes de toutes les classes (seule l'écriture est limitée par enseignant) : restriction de lecture à prévoir.
+- La lecture des notes est limitée par classe (voir `docs/multi-tenant.md`) ; un enseignant ne voit pas les classes où il n'intervient pas.
 - Pas encore de journal d'audit des modifications, de frais de scolarité et paiements, d'absences, d'import CSV/Excel, de notifications SMS.
 - La création d'école est synchrone (quelques secondes).
 - La restauration d'une sauvegarde est une opération d'exploitation en console.
