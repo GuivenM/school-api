@@ -1,0 +1,17 @@
+framework:
+    rate_limiter:
+        # Connexion : par email + IP (LOGIN_MAX_ATTEMPTS) et plafond par IP (LOGIN_MAX_ATTEMPTS_IP), sur 15 minutes
+        # (limiteurs déclarés ici et non via max_attempts : Symfony calcule le plafond à la compilation, sans variable d'environnement)
+        login_local:
+            policy: sliding_window
+            limit: '%env(int:LOGIN_MAX_ATTEMPTS)%'
+            interval: '15 minutes'
+        login_global:
+            policy: sliding_window
+            limit: '%env(int:LOGIN_MAX_ATTEMPTS_IP)%'
+            interval: '15 minutes'
+        # Demandes de mot de passe oublié : par adresse IP (limite fixée par LOGIN_MAX_ATTEMPTS, sur une heure)
+        mot_de_passe_demande:
+            policy: sliding_window
+            limit: '%env(int:LOGIN_MAX_ATTEMPTS)%'
+            interval: '1 hour'

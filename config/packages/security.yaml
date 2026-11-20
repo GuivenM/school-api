@@ -31,13 +31,15 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            login_throttling:
+                limiter: app.login_rate_limiter
         admin:
             pattern: ^/admin
             stateless: true
             provider: landlord_admins
             jwt: ~
         api_public:
-            # Définition du mot de passe (invitation) : pas de JWT, l'école vient de l'en-tête X-Tenant
+            # Définition / demande de mot de passe : pas de JWT, l'école vient de l'en-tête X-Tenant
             pattern: ^/api/mot-de-passe/
             security: false
         api_login:
@@ -51,6 +53,8 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            login_throttling:
+                limiter: app.login_rate_limiter
         api:
             pattern: ^/api
             stateless: true

@@ -21,3 +21,4 @@
 *.log
 
 /config/jwt/*.pem
+phpunit.log

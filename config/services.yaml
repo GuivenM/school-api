@@ -73,6 +73,13 @@ services:
             $binaireDump: '%env(BACKUP_MYSQLDUMP_BINARY)%'
             $binaireMysql: '%env(BACKUP_MYSQL_BINARY)%'
 
+    app.login_rate_limiter:
+        class: Symfony\Component\Security\Http\RateLimiter\DefaultLoginRateLimiter
+        arguments:
+            - '@limiter.login_global'
+            - '@limiter.login_local'
+            - '%kernel.secret%'
+
 when@test:
     parameters:
         # Bases d'école de test séparées de celles de dev

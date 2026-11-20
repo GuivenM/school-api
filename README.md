@@ -190,8 +190,8 @@ php bin/phpunit tests/Tenancy/NotesApiTest.php       # un seul fichier (recomman
 ```
 Prérequis : clés JWT générées, utilisateur MySQL ayant les droits ci-dessus. Les tests créent de **vraies** écoles (base + utilisateur
 MySQL) puis les suppriment, d'où leur durée. Ils couvrent l'isolation entre écoles, l'authentification, chaque domaine métier, la clôture
-d'année, les PDF, l'espace famille et le chiffrement des sauvegardes. La limitation de connexion n'est pas couverte automatiquement
-(limite relevée en test).
+d'année, les PDF, l'espace famille, le chiffrement des sauvegardes, le mot de passe oublié et la limitation de connexion
+(`LoginThrottlingTest` abaisse la limite à 3 tentatives ; les autres tests la désactivent via `.env.test`).
 
 ## 11. Mise en production — liste de contrôle
 

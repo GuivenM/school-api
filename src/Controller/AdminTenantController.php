@@ -12,6 +12,7 @@ use App\Tenant\Entity\JetonMotDePasse;
 use App\Tenant\Entity\RoleUtilisateur;
 use App\Tenant\Entity\Utilisateur;
 use App\Tenant\JetonMotDePasseService;
+use App\Tenant\MailMotDePasse;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -69,7 +70,7 @@ final class AdminTenantController
 
     /**
      * POST {"email": "...", "nom": "...", "prenoms": "..."} : crée le compte directeur de l'école (sans mot de passe utilisable)
-     * et renvoie le lien d'invitation à usage unique (valable 7 jours). Rappeler la route émet un nouveau lien tant que
+     * et envoie par email (et renvoie dans la réponse) le lien d'invitation à usage unique, valable 7 jours. Rappeler la route émet un nouveau lien tant que
      * le directeur n'a pas défini son mot de passe ; ensuite elle répond 409 (le super-admin ne reprend jamais un compte actif).
      */
     #[Route('/admin/tenants/{slug}/invitation', name: 'admin_tenant_invitation', methods: ['POST'], requirements: ['slug' => '[a-z0-9_]+'])]
@@ -81,6 +82,7 @@ final class AdminTenantController
         EntityManagerInterface $tenantEntityManager,
         TenantSwitcher $switcher,
         JetonMotDePasseService $jetons,
+        MailMotDePasse $mail,
         UserPasswordHasherInterface $hasher,
         #[Autowire('%env(APP_FRONTEND_URL)%')]
         string $frontendUrl,
@@ -120,10 +122,13 @@ final class AdminTenantController
             $switcher->clear();
         }
 
+        $lien = sprintf('%s/definir-mot-de-passe?ecole=%s&token=%s', rtrim($frontendUrl, '/'), $tenant->getSlug(), $token);
+
         return new JsonResponse([
             'tenant' => $tenant->getSlug(),
             'email' => $email,
-            'lien' => sprintf('%s/definir-mot-de-passe?ecole=%s&token=%s', rtrim($frontendUrl, '/'), $tenant->getSlug(), $token),
+            'lien' => $lien,
+            'emailEnvoye' => $mail->invitation($email, '' === $nom ? null : $nom, $tenant->getName(), $lien),
             'expireDans' => '7 jours',
         ], 201);
     }

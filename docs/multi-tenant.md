@@ -102,7 +102,7 @@ enseignant, directeur) ; les comptes `tuteur` et `eleve` reçoivent `403`. **Éc
   secrétaire ou un comptable peut en plus être lié à un enseignant (directeur qui enseigne).
 - L'école garde toujours au moins un directeur actif.
 - Le mot de passe (10 caractères minimum) n'est jamais renvoyé par l'API.
-- Invitation par email et « mot de passe oublié » : lot dédié à venir.
+- Invitation par email et « mot de passe oublié » : voir `docs/creation-ecole.md`.
 
 ## Inscriptions (API)
 `/api/inscriptions` (filtres `?eleve=`, `?annee=`, `?classe=`, `?statut=`, `?type=`). Lecture : personnel ; écriture : secrétariat et directeur.
