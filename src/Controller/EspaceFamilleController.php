@@ -8,6 +8,10 @@ use App\ApiPlatform\Acces;
 use App\Tenant\Calcul\BulletinPdf;
 use App\Tenant\Entity\Utilisateur;
 use App\Tenant\EspaceFamille;
+use App\Tenant\Entity\Paiement;
+use App\Tenant\Entity\StatutPaiement;
+use App\Tenant\Finance\RecuPdf;
+use App\Tenant\Finance\SituationFinanciere;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,6 +32,8 @@ final class EspaceFamilleController
     public function __construct(
         private readonly EspaceFamille $famille,
         private readonly BulletinPdf $pdf,
+        private readonly SituationFinanciere $situations,
+        private readonly RecuPdf $recu,
     ) {
     }
 
@@ -92,5 +98,32 @@ final class EspaceFamilleController
         }
 
         return new JsonResponse($this->famille->notesPubliees($inscription, $request->query->getInt('periode')));
+    }
+
+    /** Frais, remises et paiements (valides) d'une inscription : ce qui est payé et ce qui reste à payer. */
+    #[Route('/api/me/inscriptions/{id}/frais', name: 'api_me_frais', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function frais(int $id, #[CurrentUser] Utilisateur $utilisateur): JsonResponse
+    {
+        $inscription = $this->famille->inscription($utilisateur, $id);
+        if (null === $inscription) {
+            return new JsonResponse(['error' => 'Inscription introuvable.'], 404);
+        }
+
+        return new JsonResponse($this->situations->pour($inscription) + ['paiements' => $this->situations->paiements($inscription, true)]);
+    }
+
+    /** Reçu d'un paiement valide d'un enfant du compte (un paiement annulé ou d'un autre élève répond 404). */
+    #[Route('/api/me/paiements/{id}/recu.pdf', name: 'api_me_recu_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function recuPdf(Paiement $paiement, #[CurrentUser] Utilisateur $utilisateur): Response
+    {
+        if (StatutPaiement::Valide !== $paiement->getStatut() || null === $this->famille->inscription($utilisateur, $paiement->getInscription()->getId())) {
+            return new JsonResponse(['error' => 'Reçu introuvable.'], 404);
+        }
+
+        return new Response($this->recu->generer($paiement), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, strtolower($paiement->getNumero()).'.pdf'),
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

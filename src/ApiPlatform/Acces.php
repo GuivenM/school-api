@@ -27,6 +27,11 @@ final class Acces
     /** Lecture des notes, évaluations, résultats et bulletins : secrétariat/directeur partout, enseignant sur ses classes seulement (AccesClasses). Pas le comptable. */
     public const NOTES_LECTURE = "is_granted('ROLE_SECRETARIAT') or is_granted('ROLE_ENSEIGNANT')";
 
+    /** Finance : encaissements, reçus, situation des élèves. ROLE_COMPTABLE inclut le directeur (role_hierarchy) ; le secrétariat n'encaisse pas. */
+    public const FINANCE = "is_granted('ROLE_COMPTABLE')";
+    /** Catalogue des frais : lisible par le secrétariat (il renseigne les familles) et la comptabilité ; modifié par le directeur seul (ADMINISTRATION). */
+    public const FRAIS_LECTURE = "is_granted('ROLE_COMPTABLE') or is_granted('ROLE_SECRETARIAT')";
+
     /** Espace famille : comptes tuteur et élève uniquement (le personnel passe par les routes classiques). */
     public const FAMILLE = "is_granted('ROLE_TUTEUR') or is_granted('ROLE_ELEVE')";
 

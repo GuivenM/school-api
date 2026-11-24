@@ -98,7 +98,7 @@ Les clés présentes dans `.env` sont des valeurs de **développement** : les re
 | **Super-admin** (`/admin/*`) | crée, suspend et sauvegarde les écoles ; ne voit aucune donnée scolaire |
 | **directeur** | tout dans son école : comptes, clôture d'année, réouverture d'un trimestre. Inclut secrétariat, comptable, enseignant |
 | **secretariat** | gère référentiel, personnes, inscriptions, notes (toutes classes), ferme un trimestre, décisions du conseil |
-| **comptable** | lecture des données du personnel (la gestion financière arrivera avec les frais de scolarité) |
+| **comptable** | finances : encaissements, reçus, situation des élèves, impayés (voir `docs/frais-paiements.md`) ; ne lit pas les notes |
 | **enseignant** | écrit les notes et appréciations de **ses** matières de classe ; titulaire : appréciation générale |
 | **tuteur** | voit ses enfants : notes, bulletins publiés |
 | **eleve** | se voit lui-même |
@@ -166,6 +166,7 @@ de réponse se trouve dans `docs/`.
 | `docs/espace-famille.md` | espace parents/élèves et règles de visibilité |
 | `docs/sauvegardes.md` | sauvegardes, destinations locale et distante, chiffrement, restauration |
 | `docs/securite-connexion.md` | limitation des tentatives de connexion, réglages de production |
+| `docs/frais-paiements.md` | barème des frais, remises, paiements et reçus, impayés |
 
 ## 9. Ajouter une table d'école
 
@@ -205,6 +206,6 @@ d'année, les PDF, l'espace famille, le chiffrement des sauvegardes, le mot de p
 ## 12. Limites connues et suite prévue
 
 - La lecture des notes est limitée par classe (voir `docs/multi-tenant.md`) ; un enseignant ne voit pas les classes où il n'intervient pas.
-- Pas encore de journal d'audit des modifications, de frais de scolarité et paiements, d'absences, d'import CSV/Excel, de notifications SMS.
+- Pas encore de journal d'audit des modifications, d'absences, d'import CSV/Excel, de notifications SMS.
 - La création d'école est synchrone (quelques secondes).
 - La restauration d'une sauvegarde est une opération d'exploitation en console.

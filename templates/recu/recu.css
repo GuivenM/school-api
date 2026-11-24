@@ -1,0 +1,14 @@
+@page { margin: 1cm 1.2cm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #111; }
+table { border-collapse: collapse; width: 100%; }
+.entete { border-bottom: 2px solid #222; margin-bottom: 10px; padding-bottom: 6px; }
+.entete td { vertical-align: top; }
+.titre { font-size: 14pt; font-weight: bold; letter-spacing: 1px; text-align: right; }
+.numero { text-align: right; font-size: 10pt; }
+.annule { border: 2px solid #b00; color: #b00; text-align: center; font-weight: bold; font-size: 14pt; padding: 4px; margin: 6px 0 10px; }
+.infos td { padding: 3px 6px; border: 1px solid #999; }
+.infos .lib { background: #eee; width: 28%; font-size: 8.5pt; }
+.montant { margin: 12px 0; padding: 8px; border: 2px solid #222; text-align: center; font-size: 15pt; font-weight: bold; }
+.reste { font-size: 9pt; margin: 6px 0; }
+.signature { margin-top: 24px; text-align: right; font-size: 9pt; }
+.pied { margin-top: 14px; font-size: 7.5pt; color: #555; text-align: center; }
