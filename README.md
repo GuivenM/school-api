@@ -167,6 +167,7 @@ de réponse se trouve dans `docs/`.
 | `docs/sauvegardes.md` | sauvegardes, destinations locale et distante, chiffrement, restauration |
 | `docs/securite-connexion.md` | limitation des tentatives de connexion, réglages de production |
 | `docs/frais-paiements.md` | barème des frais, remises, paiements et reçus, impayés |
+| `docs/journal-audit.md` | journal des modifications et des connexions, consultation par le directeur |
 
 ## 9. Ajouter une table d'école
 
@@ -206,6 +207,6 @@ d'année, les PDF, l'espace famille, le chiffrement des sauvegardes, le mot de p
 ## 12. Limites connues et suite prévue
 
 - La lecture des notes est limitée par classe (voir `docs/multi-tenant.md`) ; un enseignant ne voit pas les classes où il n'intervient pas.
-- Pas encore de journal d'audit des modifications, d'absences, d'import CSV/Excel, de notifications SMS.
+- Pas encore d'absences, d'import CSV/Excel, de notifications SMS.
 - La création d'école est synchrone (quelques secondes).
 - La restauration d'une sauvegarde est une opération d'exploitation en console.
