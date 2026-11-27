@@ -143,6 +143,73 @@ final class NotesApiTest extends WebTestCase
         self::assertCount(1, $liste['hydra:member'] ?? $liste['member']);
     }
 
+    public function testImportCsvDesNotes(): void
+    {
+        $evaluation = $this->create('/api/evaluations', ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1', 'date' => '2026-10-01'], 'prof1');
+        $id = basename($evaluation);
+
+        // Le modèle contient les élèves de la classe
+        $this->client->request('GET', $evaluation.'/notes/modele.csv', [], [], ['HTTP_AUTHORIZATION' => 'Bearer '.$this->tokens['prof1']]);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('2026-0001;Koffi;Awa', (string) $this->client->getResponse()->getContent());
+
+        $csv = "matricule;nom;prenoms;note\n2026-0001;Koffi;Awa;14,5\n;Koffi;Yao;ABS\n2026-0003;Koffi;Zoe;\n";
+        $rapport = $this->importerNotes($evaluation, $csv, ['confirmer' => '1'], 'prof1');
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(2, $rapport['resume']['creees']);
+        self::assertSame(1, $rapport['resume']['absents']);
+        self::assertSame(1, $rapport['resume']['sansNote']);
+
+        $notes = $this->call('GET', '/api/notes?evaluation='.$id, 'prof1');
+        $liste = $notes['hydra:member'] ?? $notes['member'];
+        self::assertCount(2, $liste);
+        self::assertContains(14.5, array_column($liste, 'valeur'));
+
+        // Un second import remplace les notes existantes
+        $this->importerNotes($evaluation, "matricule;note\n2026-0001;16\n", ['confirmer' => '1'], 'prof1');
+        self::assertResponseStatusCodeSame(201);
+        $notes = $this->call('GET', '/api/notes?evaluation='.$id, 'prof1');
+        self::assertCount(2, $notes['hydra:member'] ?? $notes['member']);
+    }
+
+    public function testImportDesNotesToutOuRienEtDroits(): void
+    {
+        $evaluation = $this->create('/api/evaluations', ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1', 'date' => '2026-10-01'], 'prof1');
+        $csv = "matricule;note\n2026-0001;12\n9999-0001;10\n2026-0002;abc\n";
+
+        $apercu = $this->importerNotes($evaluation, $csv, [], 'prof1');
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(1, $apercu['valides']);
+        self::assertSame([3, 4], array_column($apercu['erreurs'], 'ligne'));
+
+        $this->importerNotes($evaluation, $csv, ['confirmer' => '1'], 'prof1');
+        self::assertResponseStatusCodeSame(422);
+        $notes = $this->call('GET', '/api/notes', 'prof1');
+        self::assertCount(0, $notes['hydra:member'] ?? $notes['member'], 'rien n\'est enregistré');
+
+        $this->importerNotes($evaluation, "matricule;note\n2026-0001;12\n", ['confirmer' => '1'], 'prof2');
+        self::assertResponseStatusCodeSame(403, 'prof2 n\'enseigne pas cette matière');
+    }
+
+    /**
+     * @param array<string, string> $champs
+     *
+     * @return array<string, mixed>
+     */
+    private function importerNotes(string $evaluation, string $contenu, array $champs, string $profil): array
+    {
+        $chemin = tempnam(sys_get_temp_dir(), 'imp');
+        file_put_contents($chemin, $contenu);
+
+        $this->client->request('POST', $evaluation.'/notes/import', $champs, ['fichier' => new \Symfony\Component\HttpFoundation\File\UploadedFile($chemin, 'notes.csv', 'text/csv', null, true)], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$this->tokens[$profil],
+            'HTTP_ACCEPT' => 'application/json',
+        ]);
+        @unlink($chemin);
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
+    }
+
     public function testValidationsDesEvaluationsEtDesNotes(): void
     {
         $base = ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1'];
