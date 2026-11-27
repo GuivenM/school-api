@@ -26,5 +26,15 @@ Réservé au secrétariat et au directeur. Chaque import fonctionne en **deux te
 
 **Réponses** : aperçu `200` ; import réussi `201` ; ligne invalide en confirmation `422`. Le rapport contient `valides`, `erreurs` (`[{"ligne": 4, "messages": [...]}]`), `resume` (`nouveauxEleves`, `elevesExistants`, `inscriptions`), `apercu` (20 premières lignes avec l'action prévue : `creer`, `inscrire_existant` ou `erreur`) et `avertissements` (effectif maximum dépassé : information, jamais un blocage).
 
+## Barème des frais : `POST /api/imports/frais` (directeur)
+Multipart : `fichier`, `annee` (identifiant, obligatoire), `confirmer`. `GET /api/imports/frais/modele.csv` donne un fichier à remplir.
+- Colonnes : `libelle`, `montant` (obligatoires), `niveau` (libellé ou code d'un niveau ; vide ou « tous » = tous les niveaux), `echeance` (facultative).
+- Montants en **FCFA entiers** : `150000`, `150 000`, `150.000` ou `150 000 FCFA` sont acceptés ; pas de centimes.
+- Une ligne qui existe déjà (même année, même niveau, même libellé) est **mise à jour** si le montant ou l'échéance changent, sinon laissée telle quelle : on peut donc réimporter un barème corrigé sans doublon. Si la ligne a déjà des paiements, un avertissement le signale.
+- Tout ou rien ; année clôturée refusée. Réponses : aperçu `200`, import `201`, erreur en confirmation `422`. Rapport : `resume` (`creees`, `misesAJour`, `inchangees`), `erreurs`, `apercu`, `avertissements`.
+
+## Bulletins PDF
+Les PDF ne sont pas lus : ils sont **archivés** comme documents, voir `docs/bulletins-archives.md`.
+
 ## À venir
-Notes d'une évaluation, tuteurs et liens, barème des frais (CSV/Excel) ; bulletins PDF (archivage de fichiers).
+Tuteurs et liens (CSV/Excel).

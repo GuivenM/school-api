@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\ApiPlatform\Acces;
+use App\Tenant\Archive\ArchiveBulletins;
 use App\Tenant\Calcul\BulletinPdf;
+use App\Tenant\Entity\BulletinArchive;
 use App\Tenant\Entity\Utilisateur;
 use App\Tenant\EspaceFamille;
 use App\Tenant\Entity\Paiement;
@@ -34,6 +36,7 @@ final class EspaceFamilleController
         private readonly BulletinPdf $pdf,
         private readonly SituationFinanciere $situations,
         private readonly RecuPdf $recu,
+        private readonly ArchiveBulletins $archives,
     ) {
     }
 
@@ -125,5 +128,30 @@ final class EspaceFamilleController
             'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, strtolower($paiement->getNumero()).'.pdf'),
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /** Bulletins PDF archivés (anciens systèmes) d'un enfant du compte. */
+    #[Route('/api/me/eleves/{id}/bulletins-archives', name: 'api_me_bulletins_archives', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function bulletinsArchives(int $id, #[CurrentUser] Utilisateur $utilisateur): JsonResponse
+    {
+        foreach ($this->famille->eleves($utilisateur) as $eleve) {
+            if ($eleve->getId() === $id) {
+                return new JsonResponse($this->archives->liste($eleve));
+            }
+        }
+
+        return new JsonResponse(['error' => 'Élève introuvable.'], 404);
+    }
+
+    #[Route('/api/me/bulletins-archives/{id}/fichier', name: 'api_me_bulletins_archives_fichier', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function bulletinArchive(BulletinArchive $archive, #[CurrentUser] Utilisateur $utilisateur): Response
+    {
+        foreach ($this->famille->eleves($utilisateur) as $eleve) {
+            if ($eleve->getId() === $archive->getEleve()->getId()) {
+                return $this->archives->reponse($archive);
+            }
+        }
+
+        return new JsonResponse(['error' => 'Bulletin introuvable.'], 404);
     }
 }
