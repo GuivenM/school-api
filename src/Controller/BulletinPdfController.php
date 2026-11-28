@@ -6,6 +6,8 @@ namespace App\Controller;
 
 use App\ApiPlatform\Acces;
 use App\Tenant\AccesClasses;
+use App\Tenant\Bulletin\FormatBulletin;
+use App\Tenant\Bulletin\ModelesBulletin;
 use App\Tenant\Calcul\BulletinPdf;
 use App\Tenant\Calcul\BulletinService;
 use App\Tenant\Entity\Classe;
@@ -25,7 +27,8 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 /**
  * Bulletins en PDF (personnel de l'école).
  *  - avec ?periode=<id> : bulletin du trimestre ; sans : bulletin annuel ;
- *  - un trimestre non fermé donne un bulletin marqué « PROVISOIRE ».
+ *  - un trimestre non fermé donne un bulletin marqué « PROVISOIRE » ;
+ *  - ?modele=compact|classique|detaille imprime avec ce modèle (réglages d'origine) au lieu de celui de l'école.
  */
 final class BulletinPdfController
 {
@@ -79,15 +82,24 @@ final class BulletinPdfController
     {
         $periodeId = $request->query->getInt('periode');
 
+        $format = null;
+        $modele = (string) $request->query->get('modele', '');
+        if ('' !== $modele) {
+            if (!ModelesBulletin::existe($modele)) {
+                return new JsonResponse(['error' => 'Modèle inconnu : '.implode(', ', array_keys(ModelesBulletin::modeles())).'.'], 422);
+            }
+            $format = FormatBulletin::pour($modele);
+        }
+
         try {
             if ($periodeId > 0) {
                 if ([] === array_filter($bulletins[0]['periodes'], static fn (array $p): bool => $p['periode'] === $periodeId)) {
                     return new JsonResponse(['error' => 'Ce trimestre n\'appartient pas à l\'année scolaire de cette classe.'], 400);
                 }
-                $contenu = $this->pdf->trimestre($bulletins, $periodeId);
+                $contenu = $this->pdf->trimestre($bulletins, $periodeId, $format);
                 $nomFichier .= '-t'.$periodeId;
             } else {
-                $contenu = $this->pdf->annuel($bulletins);
+                $contenu = $this->pdf->annuel($bulletins, $format);
                 $nomFichier .= '-annuel';
             }
         } catch (\DomainException $e) {

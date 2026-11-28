@@ -210,6 +210,25 @@ final class NotesApiTest extends WebTestCase
         return json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
     }
 
+    public function testBulletinPdfAvecChaqueModele(): void
+    {
+        $evaluation = $this->create('/api/evaluations', ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1', 'date' => '2026-10-01'], 'prof1');
+        $this->create('/api/notes', ['evaluation' => $evaluation, 'inscription' => $this->awa, 'valeur' => 14], 'prof1');
+
+        // Données réelles : statistiques de la classe et détail des évaluations (requêtes du modèle « détaillé »)
+        foreach (['compact', 'classique', 'detaille'] as $modele) {
+            $this->client->request('GET', $this->awa.'/bulletin.pdf?periode='.basename($this->t1).'&modele='.$modele, [], [], [
+                'HTTP_AUTHORIZATION' => 'Bearer '.$this->tokens['secretariat'],
+                'HTTP_ACCEPT' => '*/*',
+            ]);
+            self::assertResponseIsSuccessful('modèle '.$modele);
+            self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent(), $modele);
+        }
+
+        $this->client->request('GET', $this->awa.'/bulletin.pdf?periode='.basename($this->t1).'&modele=inconnu', [], [], ['HTTP_AUTHORIZATION' => 'Bearer '.$this->tokens['secretariat'], 'HTTP_ACCEPT' => '*/*']);
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testValidationsDesEvaluationsEtDesNotes(): void
     {
         $base = ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1'];

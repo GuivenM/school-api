@@ -28,14 +28,18 @@ final class DocumentsStockage
     }
 
     /** Nouvelle clé de stockage (non devinable) dans le dossier de l'école active. */
-    public function nouvelleCle(string $categorie): string
+    public function nouvelleCle(string $categorie, string $extension = 'pdf'): string
     {
+        if (1 !== preg_match('/^[a-z0-9]{2,4}$/', $extension)) {
+            throw new \LogicException('Extension de document invalide.');
+        }
+
         $slug = $this->tenantContext->getSlug();
         if (null === $slug || 1 !== preg_match('/^[a-z0-9_]+$/', $slug)) {
             throw new \LogicException('Aucune école active : stockage de document impossible.');
         }
 
-        return sprintf('%s/%s/%s.pdf', $slug, $categorie, bin2hex(random_bytes(16)));
+        return sprintf('%s/%s/%s.%s', $slug, $categorie, bin2hex(random_bytes(16)), $extension);
     }
 
     public function ecrire(string $cle, string $fichierLocal): void

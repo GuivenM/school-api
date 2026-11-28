@@ -19,7 +19,32 @@ table { border-collapse: collapse; width: 100%; }
 .notes .total td { background: #f0f0f0; font-weight: bold; }
 .boite { border: 1px solid #777; padding: 6px; margin-top: 10px; min-height: 38px; }
 .boite .t { font-size: 8.5pt; font-weight: bold; margin-bottom: 3px; }
-.signatures { margin-top: 18px; }
-.signatures td { width: 33%; text-align: center; font-size: 9pt; height: 70px; vertical-align: top; }
+.signatures { margin-top: 18px; width: 100%; }
+.signatures td { text-align: center; font-size: 9pt; height: 70px; vertical-align: top; }
 .decision { margin-top: 10px; padding: 6px; border: 2px solid #222; text-align: center; font-weight: bold; font-size: 11pt; }
 .pied { margin-top: 8px; font-size: 7.5pt; color: #555; text-align: center; }
+
+/* Logo et en-tête institutionnel (modèles classique et détaillé) */
+.logo { height: 44px; vertical-align: middle; margin-right: 8px; }
+.entete-inst { width: 100%; border-bottom: 2px solid #222; margin-bottom: 4px; }
+.entete-inst td { vertical-align: middle; text-align: center; }
+.entete-inst .logo-cell { width: 70px; text-align: left; }
+.entete-inst .logo-cell .logo { height: 60px; margin: 0; }
+.entete-inst .pays { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; }
+.entete-inst .nom-ecole { font-size: 14pt; font-weight: bold; }
+.entete-inst .coord { font-size: 8pt; color: #333; }
+.entete-inst .slogan { font-size: 8pt; font-style: italic; }
+.titre-inst { text-align: center; font-size: 13pt; font-weight: bold; letter-spacing: 1px; margin-top: 6px; }
+.sous-titre { text-align: center; font-size: 9pt; margin-bottom: 6px; }
+
+/* Détail des évaluations : police réduite pour tenir sur la page */
+.notes.detail th, .notes.detail td { font-size: 7.5pt; padding: 2px 3px; }
+
+/* Bilans et distinctions */
+.bilans { width: 100%; margin-top: 6px; border-collapse: collapse; }
+.bilans td { width: 33%; border: 1px solid #555; padding: 4px 6px; vertical-align: top; font-size: 8.5pt; }
+.bilans .t, .distinctions .t { font-weight: bold; text-transform: uppercase; font-size: 7.5pt; margin-bottom: 2px; }
+.distinctions { width: 100%; margin-top: 6px; border-collapse: collapse; }
+.distinctions td { border: 1px solid #555; padding: 4px 6px; vertical-align: top; font-size: 8.5pt; }
+.distinctions .liste { width: 32%; }
+.distinctions .case { font-size: 10pt; }

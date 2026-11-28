@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /** @var array<string, mixed> $b bulletin complet */
 /** @var bool $provisoire */
+/** @var array<string, mixed> $cfg modèle, options et identité de l'école */
 require_once __DIR__.'/_fonctions.php';
 $e = 'bulletin_e';
 
@@ -16,14 +17,13 @@ $libelleDecision = static function (?string $decision, bool $finDeCycle): string
     };
 };
 ?>
-<table class="entete"><tr>
-    <td class="gauche"><strong><?= $e($b['ecole']) ?></strong></td>
-    <td class="centre">
-        <div class="titre">BULLETIN ANNUEL</div>
-        <div>Année scolaire <?= $e($b['anneeLibelle']) ?></div>
-    </td>
-    <td class="droite">Classe : <strong><?= $e($b['classeLibelle']) ?></strong><br>Élèves classés : <?= $e($b['effectifAnnuel']) ?></td>
-</tr></table>
+<?php
+$nom = $b['ecole'];
+$titre = 'BULLETIN ANNUEL';
+$ligne2 = 'Année scolaire '.$b['anneeLibelle'];
+$droite = 'Classe : '.$b['classeLibelle']."\nÉlèves classés : ".$b['effectifAnnuel'];
+require __DIR__.'/_entete.html.php';
+?>
 <?php if ($provisoire) { ?><div class="provisoire">BULLETIN PROVISOIRE — année non terminée</div><?php } ?>
 
 <table class="eleve">
@@ -55,8 +55,6 @@ $libelleDecision = static function (?string $decision, bool $finDeCycle): string
 <div class="decision"><?= $e($libelleDecision($b['decision'], (bool) $b['finDeCycle'])) ?></div>
 
 <table class="signatures"><tr>
-    <td>Le titulaire de classe</td>
-    <td>Le Directeur</td>
-    <td>Le parent ou tuteur<br><small>(vu et pris connaissance)</small></td>
+    <?php foreach ($cfg['options']['signatures'] as $signature) { ?><td><?= $e($signature) ?></td><?php } ?>
 </tr></table>
 <div class="pied">La moyenne annuelle est la moyenne des moyennes de trimestre · notes sur 20</div>
