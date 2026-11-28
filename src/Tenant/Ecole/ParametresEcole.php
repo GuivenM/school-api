@@ -142,11 +142,21 @@ final class ParametresEcole
      */
     public function configurationPdf(FormatBulletin $format): array
     {
+        return ['modele' => $format->modele, 'options' => $format->options, 'identite' => $this->identitePdf()];
+    }
+
+    /**
+     * Identité de l'école avec le logo en « data URI » (pour les en-têtes PDF de tous les documents).
+     *
+     * @return array<string, mixed>
+     */
+    public function identitePdf(): array
+    {
         $identite = $this->identite();
         $logo = $this->logoContenu();
         $identite['logoUri'] = null === $logo ? null : sprintf('data:%s;base64,%s', $logo['type'], base64_encode($logo['contenu']));
 
-        return ['modele' => $format->modele, 'options' => $format->options, 'identite' => $identite];
+        return $identite;
     }
 
     /** @return list<string> erreurs */

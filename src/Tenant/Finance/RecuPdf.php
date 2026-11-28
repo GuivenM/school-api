@@ -7,6 +7,7 @@ namespace App\Tenant\Finance;
 use App\Tenant\Entity\Paiement;
 use App\Tenant\Entity\Parametre;
 use App\Tenant\Entity\StatutPaiement;
+use App\Tenant\Pdf\MemoirePdf;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,6 +29,7 @@ final class RecuPdf
 
     public function generer(Paiement $paiement): string
     {
+        MemoirePdf::preparer();
         $inscription = $paiement->getInscription();
         $eleve = $inscription->getEleve();
         $situation = $this->situations->pour($inscription);

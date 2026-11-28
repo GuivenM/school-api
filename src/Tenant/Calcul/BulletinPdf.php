@@ -8,6 +8,7 @@ use App\Tenant\Bulletin\BulletinPresentation;
 use App\Tenant\Bulletin\ExempleBulletin;
 use App\Tenant\Bulletin\FormatBulletin;
 use App\Tenant\Ecole\ParametresEcole;
+use App\Tenant\Pdf\MemoirePdf;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -89,6 +90,8 @@ final class BulletinPdf
     /** @param list<string> $pages */
     private function pdf(array $pages, FormatBulletin $format): string
     {
+        MemoirePdf::preparer();
+
         if ([] === $pages) {
             throw new \DomainException('Aucun bulletin à produire pour ces critères.');
         }

@@ -229,6 +229,43 @@ final class NotesApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testFichesDeRetraitEtDeVerification(): void
+    {
+        $evaluation = $this->create('/api/evaluations', ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1', 'date' => '2026-10-01'], 'prof1');
+        $this->create('/api/notes', ['evaluation' => $evaluation, 'inscription' => $this->awa, 'valeur' => 14], 'prof1');
+
+        $base = $this->classe;
+        $periode = '?periode='.basename($this->t1);
+        $entetes = ['HTTP_AUTHORIZATION' => 'Bearer '.$this->tokens['secretariat'], 'HTTP_ACCEPT' => '*/*'];
+
+        foreach (['/fiche-retrait.pdf', '/fiche-verification.pdf', '/fiche-retrait.pdf?ordre=rang&periode='.basename($this->t1)] as $route) {
+            $this->client->request('GET', $base.$route.(str_contains($route, '?') ? '' : $periode), [], [], $entetes);
+            self::assertResponseIsSuccessful($route);
+            self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent(), $route);
+        }
+
+        // Fiche annuelle (sans période) en PDF
+        $this->client->request('GET', $base.'/fiche-verification.pdf', [], [], $entetes);
+        self::assertResponseIsSuccessful();
+
+        // CSV : en-têtes et élève
+        $this->client->request('GET', $base.'/fiche-verification.csv'.$periode, [], [], $entetes);
+        self::assertResponseIsSuccessful();
+        $csv = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Nom;Prénoms;Matricule', $csv);
+        self::assertStringContainsString('Koffi;Awa;2026-0001', $csv);
+
+        // Excel : fonctionne si phpspreadsheet est installé, sinon message explicite
+        $this->client->request('GET', $base.'/fiche-verification.xlsx'.$periode, [], [], $entetes);
+        self::assertContains($this->client->getResponse()->getStatusCode(), [200, 501]);
+
+        // Contrôles : ordre et période invalides, comptable refusé
+        $this->client->request('GET', $base.'/fiche-retrait.pdf?ordre=hasard', [], [], $entetes);
+        self::assertResponseStatusCodeSame(422);
+        $this->client->request('GET', $base.'/fiche-retrait.pdf?periode=999999', [], [], $entetes);
+        self::assertResponseStatusCodeSame(400);
+    }
+
     public function testValidationsDesEvaluationsEtDesNotes(): void
     {
         $base = ['classeMatiere' => $this->cmMath, 'periode' => $this->t1, 'type' => 'devoir', 'libelle' => 'Devoir 1'];

@@ -1,0 +1,28 @@
+@page { margin: 1cm 1.1cm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #111; }
+table { border-collapse: collapse; width: 100%; }
+.entete { margin-bottom: 4px; border-bottom: 2px solid #222; }
+.entete td { vertical-align: middle; text-align: center; }
+.entete .logo-cell { width: 70px; text-align: left; }
+.entete .logo { height: 54px; }
+.entete .pays { font-size: 8pt; font-weight: bold; text-transform: uppercase; }
+.entete .nom-ecole { font-size: 13pt; font-weight: bold; }
+.entete .coord { font-size: 7.5pt; color: #333; }
+.entete .slogan { font-size: 7.5pt; font-style: italic; }
+.titre { text-align: center; font-size: 12.5pt; font-weight: bold; letter-spacing: 1px; margin-top: 6px; }
+.sous-titre { text-align: center; font-size: 9pt; margin-bottom: 6px; }
+.provisoire { border: 2px solid #b00; color: #b00; text-align: center; font-weight: bold; padding: 2px; margin: 4px 0; }
+.fiche { margin-top: 6px; }
+.fiche th { background: #e6e6e6; border: 1px solid #555; padding: 3px 4px; font-size: 8pt; }
+.fiche td { border: 1px solid #555; padding: 3px 4px; }
+.fiche thead { display: table-header-group; }
+.fiche tr { page-break-inside: avoid; }
+.num { text-align: right; white-space: nowrap; }
+.centre { text-align: center; }
+.retrait td { height: 22px; }
+.retrait .signature { width: 26%; }
+.retrait .date { width: 11%; }
+.verification th, .verification td { font-size: 7.5pt; padding: 2px 3px; }
+.verification .coef { font-weight: normal; font-size: 6.5pt; color: #444; }
+.verification tr.stats td { background: #f2f2f2; font-weight: bold; }
+.pied { margin-top: 8px; font-size: 7.5pt; color: #555; text-align: center; }
